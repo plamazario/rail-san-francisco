@@ -1,0 +1,68 @@
+{
+  "name": "rail-san-francisco",
+  "version": "0.1.0",
+  "description": "Menú lateral angosto (rail) para Vue 3, con panel flotante por grupo, fijado, teclado completo y posicionamiento por CSS Anchor Positioning.",
+  "keywords": [
+    "vue",
+    "vue3",
+    "sidebar",
+    "rail",
+    "navigation-rail",
+    "flyout",
+    "menu",
+    "anchor-positioning",
+    "popover"
+  ],
+  "author": "Mario Plaza Araya",
+  "license": "MIT",
+  "homepage": "https://github.com/plamazario/rail-san-francisco#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plamazario/rail-san-francisco.git"
+  },
+  "bugs": {
+    "url": "https://github.com/plamazario/rail-san-francisco/issues"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/rail-san-francisco.umd.cjs",
+  "module": "./dist/rail-san-francisco.js",
+  "exports": {
+    ".": {
+      "import": "./dist/rail-san-francisco.js",
+      "require": "./dist/rail-san-francisco.umd.cjs"
+    },
+    "./style.css": "./dist/rail-san-francisco.css",
+    "./SfRail.vue": "./src/SfRail.vue"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "prepare": "vite build",
+    "dev": "vite --config vite.demo.config.js",
+    "build": "vite build",
+    "build:demo": "vite build --config vite.demo.config.js",
+    "preview:demo": "vite preview --config vite.demo.config.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@lucide/vue": "^1.87.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
+  }
+}

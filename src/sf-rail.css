@@ -1,0 +1,439 @@
+/*
+ * Rail San Francisco — estilos.
+ *
+ * Todo color, tipografía y velocidad sale de variables `--sf-rail-*`. Para
+ * adaptarlo a tu tema, redefine las variables (ver README §«Tema»). El modo
+ * oscuro se activa con la clase `.dark` o `[data-theme="dark"]` en un ancestro
+ * (normalmente <html>).
+ */
+
+:root {
+  --sf-rail-width: 56px;
+  --sf-rail-pad: 56px;
+
+  --sf-rail-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sf-rail-speed: 0.45s;
+  --sf-rail-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sf-rail-radius: 3px;
+  --sf-rail-z: 999;
+
+  --sf-rail-bg: #f8f9fa;
+  --sf-rail-overlay-bg: #ffffff;
+  --sf-rail-border: #e2e5e9;
+  --sf-rail-text: #1f2328;
+  --sf-rail-muted: #5e6670;
+  --sf-rail-icon: #6b7280;
+  --sf-rail-accent: #2563eb;
+  --sf-rail-on-accent: #ffffff;
+  --sf-rail-flyout-head-bg: #e9ecef;
+  --sf-rail-flyout-head-text: #4b5563;
+  --sf-rail-shadow: rgba(0, 0, 0, 0.18);
+}
+
+:root.dark,
+:root[data-theme='dark'],
+.dark .sf-rail,
+[data-theme='dark'] .sf-rail,
+.dark .sf-rail-flyout,
+[data-theme='dark'] .sf-rail-flyout {
+  --sf-rail-bg: #18181b;
+  --sf-rail-overlay-bg: #1f1f23;
+  --sf-rail-border: #2e2e33;
+  --sf-rail-text: #f4f4f5;
+  --sf-rail-muted: #a1a1aa;
+  --sf-rail-icon: #a1a1aa;
+  --sf-rail-accent: #60a5fa;
+  --sf-rail-on-accent: #0b1220;
+  --sf-rail-flyout-head-bg: #2a2a30;
+  --sf-rail-flyout-head-text: #c4c4cc;
+  --sf-rail-shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* ── Contenedor del rail ── */
+.sf-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: var(--sf-rail-width);
+  background: var(--sf-rail-bg);
+  border-right: 1px solid var(--sf-rail-border);
+  box-shadow: 0 1px 2px rgba(18, 18, 23, 0.05);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--sf-rail-z);
+  font-family: var(--sf-rail-font);
+  color: var(--sf-rail-text);
+  -webkit-font-smoothing: antialiased;
+  transition: width var(--sf-rail-speed) var(--sf-rail-ease);
+  anchor-name: --sf-rail;
+  box-sizing: border-box;
+}
+.sf-rail *,
+.sf-rail-flyout * { box-sizing: border-box; }
+
+/* Flotante y abierto por hover: pasa por encima del contenido, con sombra. */
+.sf-rail--overlay {
+  box-shadow: 8px 0 32px var(--sf-rail-shadow), 0 1px 2px rgba(18, 18, 23, 0.05);
+}
+
+.sf-rail__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--sf-rail-border);
+}
+.sf-rail__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+.sf-rail__logo {
+  height: 42px;
+  width: auto;
+  max-width: 46px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.sf-rail__brand-text { display: none; }
+
+.sf-rail__nav {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  position: relative;
+}
+.sf-rail__nav::-webkit-scrollbar { display: none; }
+
+.sf-rail__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  gap: 2px;
+  border-top: 1px solid var(--sf-rail-border);
+}
+
+/* ── Entrada del rail ── */
+.sf-rail__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sf-rail-radius);
+  background: transparent;
+  color: var(--sf-rail-icon);
+  font: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.sf-rail__item:hover {
+  background: color-mix(in srgb, var(--sf-rail-accent) 12%, var(--sf-rail-bg));
+  color: var(--sf-rail-text);
+}
+/* El contenido del activo va NEUTRO: el color del acento sobre su propio tinte
+   no llega al contraste 3:1 que pide WCAG 1.4.11. El tinte y el borde bastan. */
+.sf-rail__item.is-active {
+  background: color-mix(in srgb, var(--sf-rail-accent) 18%, var(--sf-rail-bg));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sf-rail-accent) 35%, var(--sf-rail-bg));
+  color: var(--sf-rail-text);
+}
+.sf-rail__item.has-unread:not(.is-active) { color: var(--sf-rail-accent); }
+.sf-rail__item:focus-visible { outline: 2px solid var(--sf-rail-accent); outline-offset: -2px; }
+
+.sf-rail__item-icon { position: relative; z-index: 1; flex-shrink: 0; }
+.sf-rail__item-text,
+.sf-rail__item-chevron { display: none; }
+
+.sf-rail__blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--sf-rail-radius);
+  background: color-mix(in srgb, var(--sf-rail-accent) 12%, var(--sf-rail-bg));
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.25s var(--sf-rail-ease), width 0.25s var(--sf-rail-ease),
+    height 0.25s var(--sf-rail-ease), opacity 0.15s ease;
+  will-change: transform, width, height, opacity;
+}
+
+.sf-rail__divider {
+  width: 24px;
+  height: 1px;
+  margin: 8px auto;
+  background: linear-gradient(90deg, transparent, var(--sf-rail-border), transparent);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.sf-rail__section-label {
+  padding: 6px 14px 2px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sf-rail-muted);
+}
+
+.sf-rail__version {
+  width: 100%;
+  padding: 2px 4px 8px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sf-rail-muted);
+  cursor: default;
+  user-select: none;
+}
+
+.sf-rail__pin {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sf-rail-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sf-rail-icon);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.sf-rail__pin:hover {
+  color: var(--sf-rail-accent);
+  background: color-mix(in srgb, var(--sf-rail-accent) 12%, var(--sf-rail-bg));
+}
+.sf-rail__pin.is-pinned {
+  color: var(--sf-rail-accent);
+  background: color-mix(in srgb, var(--sf-rail-accent) 18%, var(--sf-rail-bg));
+  border-color: var(--sf-rail-accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+.sf-rail__pin:focus-visible { outline: 2px solid var(--sf-rail-accent); outline-offset: 2px; }
+
+.sf-rail__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--sf-rail-accent);
+  color: var(--sf-rail-on-accent);
+  font-size: 0.65rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ── Rail expandido (210 px) ── */
+.sf-rail--expanded { width: 210px; overflow: hidden; }
+.sf-rail--expanded .sf-rail__head { justify-content: flex-start; padding: 0 14px; }
+.sf-rail--expanded .sf-rail__brand { justify-content: flex-start; gap: 10px; }
+.sf-rail--expanded .sf-rail__brand-text {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--sf-rail-text);
+  animation: sf-rail-appear 0.25s var(--sf-rail-ease) both;
+}
+.sf-rail--expanded .sf-rail__nav { align-items: stretch; padding: 8px; gap: 1px; }
+.sf-rail--expanded .sf-rail__item { width: 100%; height: 40px; justify-content: flex-start; padding: 0 10px; gap: 10px; }
+.sf-rail--expanded .sf-rail__item-text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 500;
+  animation: sf-rail-appear 0.25s var(--sf-rail-ease) both;
+}
+.sf-rail--expanded .sf-rail__item-chevron { display: block; flex-shrink: 0; opacity: 0.4; }
+.sf-rail--expanded .sf-rail__item:hover .sf-rail__item-chevron { opacity: 0.8; }
+.sf-rail--expanded .sf-rail__divider { width: 100%; margin: 6px 0; background: var(--sf-rail-border); opacity: 0.4; }
+.sf-rail--expanded .sf-rail__footer { align-items: stretch; padding: 6px 8px; gap: 1px; }
+.sf-rail--expanded .sf-rail__badge { position: static; margin-left: auto; }
+.sf-rail--expanded .sf-rail__version { text-align: left; padding: 2px 12px 8px; }
+
+@keyframes sf-rail-appear {
+  from { opacity: 0; transform: translateX(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Panel flotante (popover en la capa superior) ──
+   Se posiciona con CSS Anchor Positioning: a la izquierda lo ancla el borde del
+   rail; arriba, la entrada que abrió el grupo (position-anchor la pone el
+   componente). Si no cabe hacia abajo, @position-try lo apoya al fondo. */
+.sf-rail-flyout {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  left: calc(anchor(--sf-rail right, 55px) - 1px);
+  top: anchor(top, 60px);
+  position-try-fallbacks: --sf-rail-snap-bottom;
+  min-width: 15rem;
+  max-width: 340px;
+  max-height: calc(100dvh - 16px);
+  padding: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--sf-rail-overlay-bg);
+  color: var(--sf-rail-text);
+  font-family: var(--sf-rail-font);
+  border: 1px solid var(--sf-rail-border);
+  border-left: none;
+  border-radius: 0;
+  box-shadow: 0 20px 12px rgba(0, 0, 0, 0.02), 0 9px 9px rgba(0, 0, 0, 0.03), 0 2px 5px rgba(0, 0, 0, 0.04);
+  animation: sf-rail-appear 0.25s var(--sf-rail-ease) both;
+}
+@position-try --sf-rail-snap-bottom {
+  top: auto;
+  bottom: 8px;
+}
+/* Navegadores sin popover: el componente pone/quita `.is-open`. */
+.sf-rail-flyout--fallback { z-index: calc(var(--sf-rail-z) + 1); }
+.sf-rail-flyout--fallback:not(.is-open) { display: none; }
+
+/* Puente invisible entre rail y panel: el cursor no «muere» en la unión. */
+.sf-rail-flyout::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -20px;
+  width: 20px;
+}
+
+.sf-rail-flyout__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sf-rail-flyout-head-text);
+  background: var(--sf-rail-flyout-head-bg);
+  border-radius: 0 var(--sf-rail-radius) 0 0;
+}
+.sf-rail-flyout__head-icon { flex-shrink: 0; }
+.sf-rail-flyout__head-title { flex: 1; }
+
+.sf-rail-flyout__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sf-rail-muted);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.sf-rail-flyout__item:hover { color: var(--sf-rail-text); }
+.sf-rail-flyout__item.is-active {
+  width: calc(100% - 16px);
+  margin: 2px 8px;
+  border-radius: var(--sf-rail-radius);
+  background: color-mix(in srgb, var(--sf-rail-accent) 20%, var(--sf-rail-overlay-bg));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sf-rail-accent) 40%, var(--sf-rail-overlay-bg));
+  color: var(--sf-rail-text);
+}
+.sf-rail-flyout__item:focus-visible {
+  outline: 2px solid var(--sf-rail-accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--sf-rail-accent) 15%, var(--sf-rail-overlay-bg));
+}
+.sf-rail-flyout__item-icon { position: relative; z-index: 1; flex-shrink: 0; color: var(--sf-rail-icon); }
+.sf-rail-flyout__item:hover .sf-rail-flyout__item-icon,
+.sf-rail-flyout__item.is-active .sf-rail-flyout__item-icon { color: var(--sf-rail-text); }
+.sf-rail-flyout__item-label { position: relative; z-index: 1; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sf-rail-flyout__item .sf-rail__badge { position: static; margin-left: auto; }
+
+.sf-rail-flyout__blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--sf-rail-radius);
+  background: color-mix(in srgb, var(--sf-rail-accent) 15%, var(--sf-rail-overlay-bg));
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.25s var(--sf-rail-ease), width 0.25s var(--sf-rail-ease),
+    height 0.25s var(--sf-rail-ease), opacity 0.2s ease;
+  will-change: transform, width, height, opacity;
+}
+
+.sf-rail-flyout__group {
+  padding: 12px 18px 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-rail-muted);
+  border-top: 1px solid var(--sf-rail-border);
+}
+.sf-rail-flyout__head + .sf-rail-flyout__group { border-top: none; padding-top: 10px; }
+
+/* ── Movimiento reducido ── */
+@media (prefers-reduced-motion: reduce) {
+  .sf-rail,
+  .sf-rail__blob,
+  .sf-rail-flyout__blob { transition: none; }
+  .sf-rail-flyout,
+  .sf-rail--expanded .sf-rail__item-text,
+  .sf-rail--expanded .sf-rail__brand-text { animation: none; }
+}
+
+/* ── Pantallas chicas: el rail se oculta (usa tu propio menú móvil) ── */
+@media (max-width: 1023.98px) {
+  .sf-rail,
+  .sf-rail-flyout { display: none; }
+}
